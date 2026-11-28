@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLADE & OAK — Мужской барбершоп</title>
+    <style>
+        :root {
+            --bg-dark: #111111;
+            --bg-card: #1a1a1a;
+            --accent: #d4a373;
+            --accent-hover: #e0b489;
+            --text-main: #f5f5f5;
+            --text-muted: #9e9e9e;
+            --border-color: #2c2c2c;
+            --success: #4caf50;
+            --error: #f44336;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: Impact, "Arial Narrow", "Segoe UI", sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* Кнопки */
+        .btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: #111;
+            font-weight: 700;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover:not(:disabled) { background-color: var(--accent-hover); transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn-outline:hover, .btn-outline.active { background: var(--accent); color: #111; }
+
+        /* Шапка */
+        header {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(17, 17, 17, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; height: 80px; }
+        .logo { font-size: 26px; font-weight: 700; }
+        .logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { font-size: 13px; font-weight: 600; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover { color: var(--accent); }
+        .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+        .burger span { width: 28px; height: 3px; background-color: var(--text-main); }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center; padding-top: 80px;
+            background: radial-gradient(circle at 80% 30%, #2b2219 0%, #111111 65%);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .hero-content { max-width: 650px; }
+        .hero-subtitle { color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 3px; font-size: 13px; margin-bottom: 15px; }
+        .hero h1 { font-size: clamp(38px, 6vw, 70px); line-height: 1.1; margin-bottom: 20px; }
+        .hero p { color: var(--text-muted); font-size: 16px; margin-bottom: 35px; max-width: 500px; }
+        .hero-btns { display: flex; gap: 15px; flex-wrap: wrap; }
+
+        /* Секции */
+        section { padding: 90px 0; }
+        .section-title { text-align: center; margin-bottom: 50px; }
+        .section-title h2 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 10px; }
+        .section-title p { color: var(--text-muted); max-width: 550px; margin: 0 auto; }
+
+        /* Услуги и калькулятор */
+        .services-wrapper { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: start; }
+        .price-list { display: flex; flex-direction: column; gap: 15px; }
+        .price-item {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 20px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: 0.2s; user-select: none;
+        }
+        .price-item:hover, .price-item.selected { border-color: var(--accent); background: #221f1c; }
+        .price-info h4 { font-size: 17px; margin-bottom: 4px; }
+        .price-info span { font-size: 13px; color: var(--text-muted); }
+        .price-tag { font-family: Impact, sans-serif; font-size: 22px; color: var(--accent); margin-left: 15px; white-space: nowrap; }
+
+        .booking-summary {
+            background: var(--bg-card); border: 1px solid var(--accent);
+            padding: 30px; border-radius: 6px; position: sticky; top: 100px;
+        }
+        .booking-summary h3 { font-size: 22px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .selected-list { list-style: none; margin-bottom: 20px; min-height: 60px; font-size: 14px; color: var(--text-muted); }
+        .selected-list li { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--text-main); }
+        .total-row {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 18px; font-weight: 700; border-top: 1px solid var(--border-color);
+            padding-top: 15px; margin-bottom: 20px;
+        }
+        .total-row span:last-child { color: var(--accent); font-family: Impact, sans-serif; font-size: 26px; }
+
+        /* Галерея работ */
+        .filter-tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 35px; flex-wrap: wrap; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .gallery-card {
+            position: relative; border-radius: 6px; overflow: hidden; height: 280px;
+            border: 1px solid var(--border-color); background: var(--bg-card);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .gallery-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+        .gallery-card.hidden { display: none; }
+        .gallery-visual {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 64px; opacity: 0.15; pointer-events: none;
+        }
+        .gallery-overlay {
+            position: relative; z-index: 2;
+            background: linear-gradient(transparent, rgba(17, 17, 17, 0.96) 40%);
+            padding: 24px 20px 20px;
+        }
+        .gallery-overlay span { color: var(--accent); font-size: 12px; text-transform: uppercase; font-weight: 700; }
+        .gallery-overlay h4 { font-size: 18px; margin-top: 4px; }
+        .gallery-overlay p { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+        /* Мастера */
+        .barbers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .barber-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; text-align: center; transition: 0.3s; }
+        .barber-card:hover { border-color: var(--accent); }
+        .barber-avatar {
+            width: 100%; height: 220px;
+            background: linear-gradient(135deg, #25201b 0%, #151515 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-family: Impact, sans-serif; font-size: 56px; color: var(--accent);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .barber-info { padding: 25px; }
+        .barber-role { color: var(--accent); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 18px; display: block; }
+
+        /* Контакты и футер */
+        .contacts-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px;
+            background: var(--bg-card); padding: 40px; border-radius: 6px; border: 1px solid var(--border-color);
+        }
+        .contact-block h4 { color: var(--accent); margin-bottom: 10px; font-size: 16px; }
+        .contact-block p { color: var(--text-muted); font-size: 15px; }
+        footer { text-align: center; padding: 30px 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px; }
+
+        /* Модальное окно */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+            z-index: 2000; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--bg-card); border: 1px solid var(--accent);
+            padding: 35px; border-radius: 8px; max-width: 460px; width: 100%; position: relative;
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: var(--text-muted); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-muted); }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; background: var(--bg-dark);
+            border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px; font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+        .status-msg { display: none; padding: 12px; border-radius: 4px; font-size: 13px; margin-bottom: 15px; text-align: center; }
+        .status-msg.success { display: block; background: rgba(76, 175, 80, 0.15); border: 1px solid var(--success); color: #81c784; }
+        .status-msg.error { display: block; background: rgba(244, 67, 54, 0.15); border: 1px solid var(--error); color: #e57373; }
+
+        /* Адаптив */
+        @media (max-width: 860px) {
+            .services-wrapper { grid-template-columns: 1fr; }
+            .booking-summary { position: static; }
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed; top: 80px; left: -100%; width: 100%; height: calc(100vh - 80px);
+                background: var(--bg-dark); flex-direction: column; align-items: center; justify-content: center; transition: 0.3s ease;
+            }
+            .nav-links.active { left: 0; }
+            .header-btn { display: none; }
+            .burger { display: flex; }
+            section { padding: 60px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-inner">
+            <a href="#" class="logo">BLADE <span>&</span> OAK</a>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#services">Услуги</a></li>
+                <li><a href="#gallery">Наши работы</a></li>
+                <li><a href="#barbers">Мастера</a></li>
+                <li><a href="#contacts">Контакты</a></li>
+            </ul>
+
+            <button class="btn header-btn" id="headerBookBtn">Записаться</button>
+
+            <button class="burger" id="burger" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-subtitle">Мужская территория стиля</div>
+                <h1>Точность в каждом движении</h1>
+                <p>Классические и современные мужские стрижки, королевское бритье опасной бритвой и атмосфера, в которую хочется возвращаться.</p>
+                <div class="hero-btns">
+                    <button class="btn" id="heroBookBtn">Онлайн-запись</button>
+                    <a href="#services" class="btn btn-outline">Выбрать услуги</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <div class="container">
+            <div class="section-title">
+                <h2>Услуги и цены</h2>
+                <p>Выберите нужные позиции, чтобы сформировать чек для записи</p>
+            </div>
+            <div class="services-wrapper">
+                <div class="price-list" id="priceList">
+                    <div class="price-item" data-id="1" data-name="Мужская стрижка" data-price="1800">
+                        <div class="price-info">
+                            <h4>Мужская стрижка</h4>
+                            <span>Мытье головы, стрижка, укладка стайлингом • 60 мин</span>
+                        </div>
+                        <div class="price-tag">1 800 ₽</div>
+                    </div>
+
+                    <div class="price-item" data-id="2" data-name="Моделирование бороды" data-price="1200">
+                        <div class="price-info">
+                            <h4>Моделирование бороды</h4>
+                            <span>Придание формы, распаривание, опасная бритва • 45 мин</span>
+                        </div>
+                        <div class="price-tag">1 200 ₽</div>
+                    </div>
+
+                    <div class="price-item" data-id="3" data-name="Комплекс: Стрижка + Борода" data-price="2700">
+                        <div class="price-info">
+                            <h4>Комплекс: Стрижка + Борода</h4>
+                            <span>Полное обновление образа с выгодой • 90 мин</span>
+                        </div>
+                        <div class="price-tag">2 700 ₽</div>
+                    </div>
+
+                    <div class="price-item" data-id="4" data-name="Стрижка машинкой" data-price="1000">
+                        <div class="price-info">
+                            <h4>Стрижка машинкой</h4>
+                            <span>Стрижка под 1-2 насадки с плавным переходом • 30 мин</span>
+                        </div>
+                        <div class="price-tag">1 000 ₽</div>
+                    </div>
+
+                    <div class="price-item" data-id="5" data-name="Королевское бритье" data-price="1500">
+                        <div class="price-info">
+                            <h4>Королевское бритье</h4>
+                            <span>Горячие компрессы, аромамасла и чистое бритье • 45 мин</span>
+                        </div>
+                        <div class="price-tag">1 500 ₽</div>
+                    </div>
+                </div>
+
+                <div class="booking-summary">
+                    <h3>Ваш выбор</h3>
+                    <ul class="selected-list" id="selectedList">
+                        <li>Нажмите на услуги слева, чтобы добавить их в запись...</li>
+                    </ul>
+                    <div class="total-row">
+                        <span>Итого:</span>
+                        <span id="totalPrice">0 ₽</span>
+                    </div>
+                    <button class="btn" style="width: 100%;" id="summaryBookBtn">Оформить запись</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" style="background: #0d0d0d;">
+        <div class="container">
+            <div class="section-title">
+                <h2>Галерея работ</h2>
+                <p>Примеры стрижек и оформления бороды от наших мастеров</p>
+            </div>
+            <div class="filter-tabs" id="filterTabs">
+                <button class="btn btn-outline active" data-filter="all">Все работы</button>
+                <button class="btn btn-outline" data-filter="hair">Стрижки</button>
+                <button class="btn btn-outline" data-filter="beard">Борода и бритье</button>
+                <button class="btn btn-outline" data-filter="complex">Комплекс</button>
+            </div>
+
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="gallery-card" data-category="hair">
+                    <div class="gallery-visual">✂️</div>
+                    <div class="gallery-overlay">
+                        <span>Мастер: Алексей Громов</span>
+                        <h4>Классический Кроп</h4>
+                        <p>Текстурированный верх и чистый переход на висках.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card" data-category="beard">
+                    <div class="gallery-visual">🪒</div>
+                    <div class="gallery-overlay">
+                        <span>Мастер: Дмитрий Соколов</span>
+                        <h4>Оформление бороды и усов</h4>
+                        <p>Четкая геометрия контура опасной бритвой и уход маслом.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card" data-category="hair">
+                    <div class="gallery-visual">💈</div>
+                    <div class="gallery-overlay">
+                        <span>Мастер: Максим Орлов</span>
+                        <h4>Текстурный Фейд</h4>
+                        <p>Плавный дымчатый переход от нуля с укладкой матовой глиной.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card" data-category="complex">
+                    <div class="gallery-visual">🔥</div>
+                    <div class="gallery-overlay">
+                        <span>Мастер: Алексей Громов</span>
+                        <h4>Полный образ + Стайлинг</h4>
+                        <p>Стрижка ножницами, коррекция бороды и распаривание.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card" data-category="beard">
+                    <div class="gallery-visual">🧴</div>
+                    <div class="gallery-overlay">
+                        <span>Мастер: Дмитрий Соколов</span>
+                        <h4>Королевское бритье</h4>
+                        <p>Традиционное влажное бритье с горячими компрессами.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card" data-category="hair">
+                    <div class="gallery-visual">⚔️</div>
+                    <div class="gallery-overlay">
+                        <span>Мастер: Максим Орлов</span>
+                        <h4>Удлиненная классика</h4>
+                        <p>Работа ножницами с сохранением естественного объема.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="barbers">
+        <div class="container">
+            <div class="section-title">
+                <h2>Наши мастера</h2>
+                <p>Команда профессионалов, знающих о мужском стиле всё</p>
+            </div>
+            <div class="barbers-grid">
+                <div class="barber-card">
+                    <div class="barber-avatar">АГ</div>
+                    <div class="barber-info">
+                        <h3>Алексей Громов</h3>
+                        <span class="barber-role">Шеф-барбер • Опыт 8 лет</span>
+                        <button class="btn btn-outline barber-book-btn" data-barber="Алексей Громов">Записаться к мастеру</button>
+                    </div>
+                </div>
+
+                <div class="barber-card">
+                    <div class="barber-avatar">ДС</div>
+                    <div class="barber-info">
+                        <h3>Дмитрий Соколов</h3>
+                        <span class="barber-role">Топ-барбер • Опыт 6 лет</span>
+                        <button class="btn btn-outline barber-book-btn" data-barber="Дмитрий Соколов">Записаться к мастеру</button>
+                    </div>
+                </div>
+
+                <div class="barber-card">
+                    <div class="barber-avatar">МО</div>
+                    <div class="barber-info">
+                        <h3>Максим Орлов</h3>
+                        <span class="barber-role">Барбер • Опыт 4 года</span>
+                        <button class="btn btn-outline barber-book-btn" data-barber="Максим Орлов">Записаться к мастеру</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacts">
+        <div class="container">
+            <div class="section-title">
+                <h2>Контакты</h2>
+            </div>
+            <div class="contacts-grid">
+                <div class="contact-block">
+                    <h4>Адрес</h4>
+                    <p>ул. Центральная, д. 24, вход со стороны проспекта</p>
+                </div>
+                <div class="contact-block">
+                    <h4>Режим работы</h4>
+                    <p>Ежедневно с 10:00 до 22:00 без выходных</p>
+                </div>
+                <div class="contact-block">
+                    <h4>Телефон</h4>
+                    <p>+7 (999) 123-45-67</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 BLADE & OAK Barbershop. Все права защищены.</p>
+    </footer>
+
+    <!-- Модальное окно записи -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModalBtn">&times;</span>
+            <h3 style="margin-bottom: 15px; font-size: 24px;">Онлайн-запись</h3>
+
+            <div class="status-msg" id="statusMsg"></div>
+
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>Ваше имя</label>
+                    <input type="text" id="clientName" required placeholder="Иван">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" id="clientPhone" required placeholder="+7 (999) 000-00-00">
+                </div>
+                <div class="form-group">
+                    <label>Выберите мастера</label>
+                    <select id="barberSelect">
+                        <option value="Любой свободный мастер">Любой свободный мастер</option>
+                        <option value="Алексей Громов">Алексей Громов</option>
+                        <option value="Дмитрий Соколов">Дмитрий Соколов</option>
+                        <option value="Максим Орлов">Максим Орлов</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Дата и время</label>
+                    <input type="datetime-local" id="bookingDate" required>
+                </div>
+                <button type="submit" class="btn" id="submitBtn" style="width: 100%; margin-top: 10px;">
+                    Подтвердить (0 ₽)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // НАСТРОЙКИ TELEGRAM БОТА
+        // Вставьте свои данные, чтобы заявки приходили в Telegram
+        // ==========================================
+        const TELEGRAM_BOT_TOKEN = "YOUR_BOT_TOKEN";
+        const TELEGRAM_CHAT_ID = "YOUR_CHAT_ID";
+
+        // Состояние приложения
+        let selectedServices = [];
+
+        // Элементы DOM
+        const burger = document.getElementById("burger");
+        const navLinks = document.getElementById("navLinks");
+        const priceItems = document.querySelectorAll(".price-item");
+        const selectedList = document.getElementById("selectedList");
+        const totalPriceEl = document.getElementById("totalPrice");
+        const filterButtons = document.querySelectorAll("#filterTabs button");
+        const galleryCards = document.querySelectorAll(".gallery-card");
+        const modal = document.getElementById("bookingModal");
+        const barberSelect = document.getElementById("barberSelect");
+        const submitBtn = document.getElementById("submitBtn");
+        const statusMsg = document.getElementById("statusMsg");
+        const bookingForm = document.getElementById("bookingForm");
+
+        // Мобильное меню
+        burger.addEventListener("click", () => {
+            navLinks.classList.toggle("active");
+        });
+
+        document.querySelectorAll(".nav-links a").forEach(link => {
+            link.addEventListener("click", () => navLinks.classList.remove("active"));
+        });
+
+        // Калькулятор услуг
+        function getTotalPrice() {
+            return selectedServices.reduce((sum, item) => sum + item.price, 0);
+        }
+
+        function updateSummary() {
+            selectedList.innerHTML = "";
+            const total = getTotalPrice();
+
+            if (selectedServices.length === 0) {
+                selectedList.innerHTML = "<li>Нажмите на услуги слева, чтобы добавить их в запись...</li>";
+            } else {
+                selectedServices.forEach(s => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `<span>${s.name}</span><span>${s.price.toLocaleString("ru-RU")} ₽</span>`;
+                    selectedList.appendChild(li);
+                });
+            }
+
+            totalPriceEl.textContent = `${total.toLocaleString("ru-RU")} ₽`;
+            submitBtn.textContent = `Подтвердить (${total.toLocaleString("ru-RU")} ₽)`;
+        }
+
+        priceItems.forEach(item => {
+            item.addEventListener("click", () => {
+                const id = item.dataset.id;
+                const name = item.dataset.name;
+                const price = Number(item.dataset.price);
+
+                item.classList.toggle("selected");
+                if (item.classList.contains("selected")) {
+                    selectedServices.push({ id, name, price });
+                } else {
+                    selectedServices = selectedServices.filter(s => s.id !== id);
+                }
+                updateSummary();
+            });
+        });
+
+        // Фильтрация галереи
+        filterButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                filterButtons.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+
+                const filter = btn.dataset.filter;
+                galleryCards.forEach(card => {
+                    if (filter === "all" || card.dataset.category === filter) {
+                        card.classList.remove("hidden");
+                    } else {
+                        card.classList.add("hidden");
+                    }
+                });
+            });
+        });
+
+        // Управление модальным окном
+        function openModal(barberName = "") {
+            if (barberName) {
+                barberSelect.value = barberName;
+            }
+            statusMsg.className = "status-msg";
+            statusMsg.textContent = "";
+            modal.classList.add("active");
+        }
+
+        function closeModal() {
+            modal.classList.remove("active");
+        }
+
+        document.getElementById("headerBookBtn").addEventListener("click", () => openModal());
+        document.getElementById("heroBookBtn").addEventListener("click", () => openModal());
+        document.getElementById("summaryBookBtn").addEventListener("click", () => openModal());
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+
+        document.querySelectorAll(".barber-book-btn").forEach(btn => {
+            btn.addEventListener("click", () => openModal(btn.dataset.barber));
+        });
+
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Отправка заявки в Telegram
+        bookingForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Отправка...";
+            statusMsg.className = "status-msg";
+
+            const name = document.getElementById("clientName").value.trim();
+            const phone = document.getElementById("clientPhone").value.trim();
+            const barber = barberSelect.value;
+            const datetime = document.getElementById("bookingDate").value.replace("T", " ");
+            const total = getTotalPrice();
+
+            const servicesText = selectedServices.length > 0
+                ? selectedServices.map(s => `• ${s.name} (${s.price} ₽)`).join("\n")
+                : "Не выбраны (уточнить при звонке)";
+
+            const message = [
+                "✂️ <b>Новая запись в BLADE & OAK!</b>",
+                "",
+                `👤 <b>Клиент:</b> ${name}`,
+                `📞 <b>Телефон:</b> ${phone}`,
+                `💈 <b>Мастер:</b> ${barber}`,
+                `📅 <b>Дата и время:</b> ${datetime}`,
+                "",
+                "📋 <b>Услуги:</b>",
+                servicesText,
+                "",
+                `💰 <b>Предварительная сумма:</b> ${total.toLocaleString("ru-RU")} ₽`
+            ].join("\n");
+
+            try {
+                if (TELEGRAM_BOT_TOKEN === "YOUR_BOT_TOKEN") {
+                    await new Promise(resolve => setTimeout(resolve, 600));
+                    statusMsg.textContent = "Заявка принята (демо-режим)! Укажите токен бота для реальной отправки.";
+                    statusMsg.classList.add("success");
+                } else {
+                    const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            chat_id: TELEGRAM_CHAT_ID,
+                            text: message,
+                            parse_mode: "HTML"
+                        })
+                    });
+
+                    if (!response.ok) throw new Error("Telegram API error");
+                    statusMsg.textContent = "Заявка успешно отправлена! Ожидайте подтверждения.";
+                    statusMsg.classList.add("success");
+                }
+
+                setTimeout(() => {
+                    closeModal();
+                    bookingForm.reset();
+                    updateSummary();
+                }, 2000);
+
+            } catch (err) {
+                statusMsg.textContent = "Ошибка отправки. Проверьте токен бота или подключение к сети.";
+                statusMsg.classList.add("error");
+            } finally {
+                submitBtn.disabled = false;
+                updateSummary();
+            }
+        });
+    </script>
+</body>
+</html>
